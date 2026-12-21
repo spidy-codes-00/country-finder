@@ -1,0 +1,82 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-2: #21262d;
+  --border: #30363d;
+  --text: #f0f6fc;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  font-family: Inter, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  padding: 28px 20px 40px;
+  color: var(--text);
+  background: radial-gradient(circle at 50% 0%, rgba(88,166,255,.13), transparent 38%), var(--bg);
+  transition: background .25s, color .25s;
+}
+body.light-theme {
+  --bg: #f5f7fb; --surface: #fff; --surface-2: #e9eef5;
+  --border: #d0d7de; --text: #1f2328; --muted: #656d76;
+  --accent: #0969da; --green: #1a7f37;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+.site-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.brand-icon { font-size: 27px; }
+.accent { color: var(--accent); }
+.theme-toggle, select {
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+  color: var(--text); padding: 10px 14px; cursor: pointer; font: inherit;
+}
+.theme-toggle:hover { border-color: var(--accent); }
+.intro { text-align: center; margin: 76px auto 35px; max-width: 650px; }
+.eyebrow { color: var(--green); font-size: 12px; font-weight: 800; letter-spacing: 2px; margin-bottom: 14px; }
+h1 { font-size: clamp(36px, 6vw, 58px); letter-spacing: -2px; margin-bottom: 14px; }
+.subtitle { color: var(--muted); line-height: 1.7; font-size: 15px; }
+.search-panel { display: flex; gap: 12px; max-width: 800px; margin: 0 auto 48px; }
+.search-form {
+  flex: 1; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+}
+.search-icon { font-size: 25px; color: var(--muted); line-height: 1; }
+.search-form input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; padding: 9px 0; }
+.search-form input::placeholder { color: var(--muted); }
+.search-form button {
+  border: 0; border-radius: 9px; padding: 12px 20px; color: white; font-weight: 700;
+  background: linear-gradient(135deg, #238636, #2ea043); cursor: pointer;
+}
+.search-form button:hover { filter: brightness(1.12); }
+select { min-width: 150px; }
+.results-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+.results-heading h2 { font-size: 20px; }
+.results-heading p, .status { color: var(--muted); font-size: 13px; }
+.status { text-align: center; margin: 25px 0; }
+.country-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.country-card {
+  overflow: hidden; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; transition: transform .2s, border-color .2s;
+}
+.country-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+.flag-wrap { height: 155px; background: var(--surface-2); display: grid; place-items: center; }
+.flag-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.country-info { padding: 18px; }
+.country-info h3 { font-size: 17px; margin-bottom: 13px; }
+.country-info p { color: var(--muted); font-size: 13px; line-height: 1.8; }
+.country-info strong { color: var(--text); font-weight: 600; }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 55px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 800px) { .country-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  body { padding: 20px 14px 30px; }
+  .intro { margin: 55px auto 28px; }
+  .search-panel { flex-direction: column; margin-bottom: 35px; }
+  select { width: 100%; }
+  .country-grid { grid-template-columns: 1fr; }
+  .flag-wrap { height: 190px; }
+  .results-heading { align-items: center; }
+}

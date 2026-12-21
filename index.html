@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Search and explore countries around the world.">
+  <title>Country Finder</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header class="site-header">
+      <div class="brand"><span class="brand-icon">🌍</span><span>Country<span class="accent">Finder</span></span></div>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch color theme">☀ Light mode</button>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">EXPLORE THE WORLD</p>
+      <h1>Find any <span class="accent">country</span></h1>
+      <p class="subtitle">Search for a country and discover its flag, capital, region, and population.</p>
+    </section>
+
+    <section class="search-panel" aria-label="Country search">
+      <form id="searchForm" class="search-form">
+        <label class="sr-only" for="searchInput">Country name</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search a country..." autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <label class="sr-only" for="regionFilter">Filter by region</label>
+      <select id="regionFilter">
+        <option value="">All regions</option>
+        <option value="Africa">Africa</option>
+        <option value="Americas">Americas</option>
+        <option value="Asia">Asia</option>
+        <option value="Europe">Europe</option>
+        <option value="Oceania">Oceania</option>
+      </select>
+    </section>
+
+    <div class="results-heading">
+      <h2>Countries</h2>
+      <p id="resultCount" aria-live="polite">Loading countries...</p>
+    </div>
+
+    <p id="status" class="status" role="status" aria-live="polite">Getting country data...</p>
+    <section id="countryGrid" class="country-grid" aria-label="Country results"></section>
+
+    <footer>Country Finder · Data provided by REST Countries API</footer>
+  </main>
+</body>
+</html>
