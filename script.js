@@ -1,107 +1,131 @@
-const API_URL = "https://restcountries.com/v3.1/all?fields=name,flags,capital,region,population,cca2";
 
-const searchForm = document.querySelector("#searchForm");
-const searchInput = document.querySelector("#searchInput");
-const regionFilter = document.querySelector("#regionFilter");
-const countryGrid = document.querySelector("#countryGrid");
-const statusMessage = document.querySelector("#status");
-const resultCount = document.querySelector("#resultCount");
-const themeToggle = document.querySelector("#themeToggle");
+// Select HTML elements
+const searchForm = document.getElementById("searchForm");
+const countryCodeInput = document.getElementById("countryCode");
+const result = document.getElementById("result");
+const statusMessage = document.getElementById("status");
+const themeToggle = document.getElementById("themeToggle");
 
-let allCountries = [];
+// Search for a country
+searchForm.addEventListener("submit", async function(event) {
 
-async function loadCountries() {
-  statusMessage.textContent = "Loading countries...";
-  try {
-    const response = await fetch(API_URL);
+    // Stop the page from refreshing
+    event.preventDefault();
 
-    // fetch does not automatically treat HTTP errors (such as 404) as exceptions.
-    if (!response.ok) {
-      throw new Error("The country service returned an error.");
+    const code = countryCodeInput.value.trim().toUpperCase();
+
+    // Clear previous result
+    result.innerHTML = "";
+    statusMessage.textContent = "Loading country information...";
+
+    try {
+        // Fetch country information from API
+        const response = await fetch(
+            `https://countries.dev/alpha/${encodeURIComponent(code)}`
+        );
+
+        // Check whether the request was successful
+        if (!response.ok) {
+            throw new Error("Country not found. Please enter a valid code.");
+        }
+
+        // Convert response into JSON
+        const country = await response.json();
+
+        // Display country information
+        displayCountry(country);
+
+        statusMessage.textContent = "Country information found!";
+
+    } catch (error) {
+        statusMessage.textContent = error.message;
     }
+});
 
-    allCountries = await response.json();
-    allCountries.sort((a, b) => a.name.common.localeCompare(b.name.common));
-    showCountries(allCountries);
-    statusMessage.textContent = "";
-  } catch (error) {
-    statusMessage.textContent = "Could not load countries. Please check your internet connection and try again.";
-    resultCount.textContent = "0 countries";
-    console.error(error);
-  }
-}
 
-function showCountries(countries) {
-  countryGrid.replaceChildren();
+// Function to display country information
+function displayCountry(country) {
 
-  if (countries.length === 0) {
-    statusMessage.textContent = "No countries found. Try another search.";
-    resultCount.textContent = "0 countries";
-    return;
-  }
+    result.innerHTML = "";
 
-  statusMessage.textContent = "";
-  resultCount.textContent = `${countries.length} ${countries.length === 1 ? "country" : "countries"} found`;
-
-  countries.forEach((country) => {
-    const card = document.createElement("article");
+    const card = document.createElement("div");
     card.className = "country-card";
 
-    const flagWrap = document.createElement("div");
-    flagWrap.className = "flag-wrap";
+    const flag = document.createElement("div");
+    flag.className = "country-flag";
+    flag.textContent = country.flag || "🌍";
 
-    const flag = document.createElement("img");
-    flag.src = country.flags?.svg || country.flags?.png || "";
-    flag.alt = country.flags?.alt || `Flag of ${country.name.common}`;
-    flag.loading = "lazy";
-    flagWrap.appendChild(flag);
+    const name = document.createElement("h2");
+    name.textContent = country.name || "Unknown country";
+
+    const code = document.createElement("p");
+    code.className = "country-code";
+    code.textContent =
+        `ISO Code: ${country.alpha2Code || "-"} / ${country.alpha3Code || "-"}`;
 
     const info = document.createElement("div");
     info.className = "country-info";
 
-    const name = document.createElement("h3");
-    name.textContent = country.name.common;
+    // Helper to create information items safely
+    function addInfo(label, value) {
+        const item = document.createElement("div");
+        item.className = "info-item";
 
-    const capital = document.createElement("p");
-    capital.innerHTML = `<strong>Capital:</strong> ${country.capital?.[0] || "N/A"}`;
+        const heading = document.createElement("h3");
+        heading.textContent = label;
 
-    const region = document.createElement("p");
-    region.innerHTML = `<strong>Region:</strong> ${country.region || "N/A"}`;
+        const paragraph = document.createElement("p");
+        paragraph.textContent = value || "Not available";
 
-    const population = document.createElement("p");
-    population.innerHTML = `<strong>Population:</strong> ${Number(country.population || 0).toLocaleString()}`;
+        item.appendChild(heading);
+        item.appendChild(paragraph);
+        info.appendChild(item);
+    }
 
-    info.append(name, capital, region, population);
-    card.append(flagWrap, info);
-    countryGrid.appendChild(card);
-  });
+    addInfo("Capital", country.capital);
+    addInfo("Region", country.region);
+    addInfo("Subregion", country.subregion);
+    addInfo(
+        "Population",
+        country.population?.toLocaleString()
+    );
+    addInfo(
+        "Area",
+        country.area ? `${country.area.toLocaleString()} km²` : ""
+    );
+    addInfo(
+        "Currency",
+        country.currencies?.map(currency =>
+            `${currency.name} (${currency.code})`
+        ).join(", ")
+    );
+    addInfo(
+        "Languages",
+        country.languages?.map(language => language.name).join(", ")
+    );
+    addInfo(
+        "Calling Code",
+        country.callingCodes?.map(number => `+${number}`).join(", ")
+    );
+
+    card.appendChild(flag);
+    card.appendChild(name);
+    card.appendChild(code);
+    card.appendChild(info);
+
+    result.appendChild(card);
 }
 
-function filterCountries() {
-  const searchTerm = searchInput.value.trim().toLowerCase();
-  const selectedRegion = regionFilter.value;
 
-  const filtered = allCountries.filter((country) => {
-    const matchesName = country.name.common.toLowerCase().includes(searchTerm);
-    const matchesRegion = !selectedRegion || country.region === selectedRegion;
-    return matchesName && matchesRegion;
-  });
+// Dark and light mode
+themeToggle.addEventListener("click", function() {
 
-  showCountries(filtered);
-}
+    document.body.classList.toggle("light-theme");
 
-searchForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  filterCountries();
+    if (document.body.classList.contains("light-theme")) {
+        themeToggle.textContent = "Dark Mode";
+    } else {
+        themeToggle.textContent = "Light Mode";
+    }
+
 });
-
-searchInput.addEventListener("input", filterCountries);
-regionFilter.addEventListener("change", filterCountries);
-
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("light-theme");
-  const isLight = document.body.classList.contains("light-theme");
-  themeToggle.textContent = isLight ? "🌙 Dark mode" : "☀ Light mode";
-});
-
-loadCountries();
